@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sisa_layak_app/features/buyer_explore/presentation/dashboard_screen.dart';
 
 class SplashScreen extends StatefulWidget {
