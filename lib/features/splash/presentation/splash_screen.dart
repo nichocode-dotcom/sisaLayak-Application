@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:sisa_layak_app/features/buyer_explore/presentation/dashboard_screen.dart';
+import 'package:sisa_layak_app/features/auth/presentation/login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -44,45 +44,43 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _entranceController,
       curve: const Interval(0.30, 0.70, curve: Curves.easeOut),
     );
-    _titleOffset = Tween<Offset>(
-      begin: const Offset(0, 14),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _entranceController,
-        curve: const Interval(0.30, 0.72, curve: Curves.easeOutCubic),
-      ),
-    );
+    _titleOffset = Tween<Offset>(begin: const Offset(0, 14), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _entranceController,
+            curve: const Interval(0.30, 0.72, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _taglineOpacity = CurvedAnimation(
       parent: _entranceController,
       curve: const Interval(0.50, 0.90, curve: Curves.easeOut),
     );
-    _taglineOffset = Tween<Offset>(
-      begin: const Offset(0, 10),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _entranceController,
-        curve: const Interval(0.50, 0.92, curve: Curves.easeOutCubic),
-      ),
-    );
+    _taglineOffset = Tween<Offset>(begin: const Offset(0, 10), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _entranceController,
+            curve: const Interval(0.50, 0.92, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _entranceController.forward().whenComplete(() {
       if (!mounted) return;
-      _navigationTimer = Timer(const Duration(milliseconds: 700), _goToDashboard);
+      _navigationTimer = Timer(const Duration(milliseconds: 700), _goToLogin);
     });
   }
 
-  void _goToDashboard() {
+  void _goToLogin() {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => const DashboardScreen(),
+        pageBuilder: (_, _, _) => const LoginScreen(),
         transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
         },
-        transitionDuration: const Duration(milliseconds: 350),
+        transitionDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 350),
       ),
     );
   }
@@ -143,7 +141,9 @@ class _SplashScreenState extends State<SplashScreen>
                     Opacity(
                       opacity: reduceMotion ? 1 : _taglineOpacity.value,
                       child: Transform.translate(
-                        offset: reduceMotion ? Offset.zero : _taglineOffset.value,
+                        offset: reduceMotion
+                            ? Offset.zero
+                            : _taglineOffset.value,
                         child: const Text(
                           'Makanan baik, jangan sampai terbuang.',
                           textAlign: TextAlign.center,

@@ -66,6 +66,8 @@ Mengadaptasi struktur bersih referensi pertama yang disederhanakan untuk fokus M
 4. **Daftar Paket Terdekat:** Kartu horizontal/vertikal menampilkan foto `1:1` atau `16:9`, lencana sisa stok (`accentOrange`), harga asli dicoret, harga diskon tegas (`textPrimary` / `primaryDark`), jarak (`km`), dan jam ambil.
 5. **Bottom Navigation Bar (3 Tab):** `Jelajah`, `Pesanan`, dan `Profil` (tanpa tab Forum).
 
+Untuk pratinjau UI, halaman Jelajah menampilkan pencarian lokal, filter kategori, dan kartu paket berisi harga, stok, jarak, serta jam ambil. Setiap paket contoh diberi penanda bahwa datanya bukan dari katalog aktif. Daftar vertikal dipakai agar informasi utama tetap mudah dipindai pada lebar layar ponsel.
+
 ### 5.2 Tiket Pengambilan Kode QR
 Mengadaptasi langsung referensi kedua dengan fokus kontras pemindaian:
 1. **Latar Belakang Atas:** Gradien lembut dari `primarySoft` (`#E8F8F4`) menuju `surface` (`#FFFFFF`).
@@ -86,3 +88,10 @@ Setiap layar yang memuat data dari web service **wajib** mengimplementasikan:
 2. **Empty:** Ikon sederhana dengan teks ramah (mis. *"Belum ada paket di sekitar Anda"*) dan tombol segarkan atau perluas radius.
 3. **Error:** Pesan galat jelas dari server beserta tombol **Coba Lagi**.
 4. **Data:** Tampilan konten normal sesuai spesifikasi di atas.
+
+## 7. Layar Autentikasi
+
+- Halaman masuk menggunakan satu kolom yang bisa digulir agar formulir tetap dapat dijangkau saat keyboard perangkat terbuka.
+- Logo yang sudah tersedia menjadi pengenal produk; form meminta email dan kata sandi untuk masuk sebagai pembeli atau penjual.
+- Tombol utama memakai `#176B56` dengan teks putih karena pasangan tersebut memiliki rasio kontras 6.41:1, sedangkan teks putih pada warna merek `#2FB996` hanya 2.47:1.
+- Form login hanya memvalidasi format input lalu membuka pratinjau dashboard; teks di bawah form menegaskan bahwa akun belum diperiksa.
