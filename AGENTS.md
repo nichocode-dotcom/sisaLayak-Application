@@ -30,8 +30,8 @@ Gunakan pola *feature-first* dan *Repository Pattern*. Dilarang memanggil HTTP c
 Daftar fitur utama: `auth`, `buyer_explore`, `orders`, `merchant_store`, dan `merchant_scan`.
 
 ## 5. Aturan Konsistensi Data dan Keamanan
-- Seluruh nama tabel, kolom, dan tipe enum **wajib** mengacu pada `docs/schema.sql`.
-- Seluruh nama kunci JSON, path endpoint, dan kode status HTTP **wajib** mengacu pada `docs/api-contract.md`.
+- Seluruh nama tabel, kolom, dan tipe enum **wajib** mengacu pada `docs/SCHEMASQL.md`.
+- Seluruh nama kunci JSON, path endpoint, dan kode status HTTP **wajib** mengacu pada `docs/REST-API.md`.
 - Operasi pemesanan, pembatalan, dan verifikasi QR **wajib** menggunakan fungsi RPC atomik/transaksi database untuk mencegah *race condition* (stok negatif atau pemindaian ganda).
 - Jangan menuliskan URL rahasia, API key, atau kredensial langsung di dalam kode (`hardcoded`). Gunakan variabel lingkungan dari `.env`.
 
