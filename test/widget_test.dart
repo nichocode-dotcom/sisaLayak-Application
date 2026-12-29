@@ -46,18 +46,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
     expect(find.text('Paket di sekitar'), findsOneWidget);
-    expect(
-      find.text('Contoh data untuk pratinjau, bukan paket aktif.'),
-      findsOneWidget,
-    );
+    expect(find.text('4 paket'), findsOneWidget);
 
     await tester.tap(find.text('Roti & Kue'));
     await tester.pumpAndSettle();
-    expect(find.text('1 contoh'), findsOneWidget);
+    expect(find.text('1 paket'), findsOneWidget);
     await tester.tap(find.text('Semua'));
     await tester.pumpAndSettle();
-    expect(find.text('3 contoh'), findsOneWidget);
+    expect(find.text('4 paket'), findsOneWidget);
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await tester.pumpAndSettle();
@@ -65,10 +64,11 @@ void main() {
 
     await tester.tap(find.text('Pesanan'));
     await tester.pumpAndSettle();
-    expect(find.text('Pesananmu akan tampil di sini'), findsOneWidget);
+    expect(find.text('Aktif'), findsOneWidget);
+    expect(find.text('Riwayat'), findsOneWidget);
 
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Profil pembeli'), findsOneWidget);
+    expect(find.text('12 Paket Diselamatkan'), findsOneWidget);
   });
 }
