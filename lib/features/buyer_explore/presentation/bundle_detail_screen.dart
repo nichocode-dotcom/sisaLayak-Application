@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sisa_layak_app/features/buyer_explore/domain/food_bundle.dart';
 
 class BundleDetailScreen extends StatefulWidget {
