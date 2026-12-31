@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-
-import '../../buyer_explore/presentation/dashboard_screen.dart';
+import 'package:sisa_layak_app/core/constants/app_colors.dart';
+import 'package:sisa_layak_app/features/auth/data/auth_repository.dart';
+import 'package:sisa_layak_app/features/auth/domain/user_profile.dart';
+import 'package:sisa_layak_app/features/auth/presentation/register_screen.dart';
+import 'package:sisa_layak_app/features/buyer_explore/presentation/dashboard_screen.dart';
+import 'package:sisa_layak_app/features/merchant_store/presentation/merchant_dashboard_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.repository});
+
+  final AuthRepository? repository;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -14,6 +20,11 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isSubmitting = false;
+  String? _errorMessage;
+
+  AuthRepository get _authRepository =>
+      widget.repository ?? DummyAuthRepository.instance;
 
   @override
   void dispose() {
@@ -22,10 +33,49 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const DashboardScreen()),
+
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final session = await _authRepository.login(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+      final destination = session.user.role == UserRole.merchant
+          ? const MerchantDashboardScreen()
+          : const DashboardScreen();
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => destination),
+      );
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _errorMessage = error.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _errorMessage = 'Gagal masuk. Periksa koneksi Anda lalu coba lagi.',
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  void _openRegister() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RegisterScreen(repository: _authRepository),
+      ),
     );
   }
 
@@ -57,18 +107,40 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Masuk ke SisaLayak',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Color(0xFF1A2421),
+                        color: AppColors.textPrimary,
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Masuk untuk melihat paket makanan di sekitarmu.',
+                      'Masuk dengan akun Pembeli atau Penjual UMKM Anda.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF46534F), height: 1.5),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        height: 1.5,
+                      ),
                     ),
-                    const SizedBox(height: 32),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.statusDangerSoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.statusDanger,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 28),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -116,21 +188,55 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Mode pratinjau UI. Form belum memeriksa akun.',
+                      'Mode pratinjau UI. Peran ditentukan otomatis dari kredensial akun.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF46534F), height: 1.4),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     SizedBox(
                       height: 52,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF176B56),
+                          backgroundColor: AppColors.primaryAction,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: _submit,
-                        child: const Text('Masuk'),
+                        onPressed: _isSubmitting ? null : _submit,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text('Masuk'),
                       ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text(
+                          'Belum punya akun?',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                        TextButton(
+                          onPressed: _isSubmitting ? null : _openRegister,
+                          child: const Text(
+                            'Daftar',
+                            style: TextStyle(
+                              color: AppColors.primaryAction,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
