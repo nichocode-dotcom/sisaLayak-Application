@@ -41,7 +41,7 @@ class DummyOrdersRepository implements OrdersRepository {
         bundleTitle: 'Paket Nasi dan Lauk',
         quantity: 2,
         totalPrice: 30000,
-        status: OrderStatus.pickedUp,
+        status: OrderStatus.completed,
         paymentMethod: 'PAY_AT_STORE',
         qrToken: 'SL-QR-771204-002',
         pickupCode: 'B4P8X1',

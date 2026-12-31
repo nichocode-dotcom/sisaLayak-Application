@@ -1,13 +1,25 @@
-enum OrderStatus {
-  confirmed('Menunggu Diambil'),
-  pickedUp('Selesai'),
-  cancelled('Dibatalkan'),
-  expired('Kedaluwarsa');
+import 'package:sisa_layak_app/core/utils/formatters.dart';
 
-  const OrderStatus(this.label);
+/// Matches `order_status` enum in docs/SCHEMASQL.md.
+enum OrderStatus {
+  confirmed('CONFIRMED', 'Menunggu Diambil'),
+  completed('COMPLETED', 'Selesai'),
+  cancelled('CANCELLED', 'Dibatalkan'),
+  expired('EXPIRED', 'Kedaluwarsa');
+
+  const OrderStatus(this.apiValue, this.label);
+
+  final String apiValue;
   final String label;
 
   bool get isActive => this == OrderStatus.confirmed;
+
+  static OrderStatus fromApiValue(String value) {
+    return OrderStatus.values.firstWhere(
+      (status) => status.apiValue == value,
+      orElse: () => OrderStatus.confirmed,
+    );
+  }
 }
 
 class OrderItem {
@@ -68,22 +80,6 @@ class OrderItem {
     );
   }
 
-  String get formattedTotalPrice {
-    final digits = totalPrice.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      final reverseIndex = digits.length - i;
-      buffer.write(digits[i]);
-      if (reverseIndex > 1 && reverseIndex % 3 == 1) {
-        buffer.write('.');
-      }
-    }
-    return 'Rp$buffer';
-  }
-
-  String get formattedDeadline {
-    final hour = expiresAt.hour.toString().padLeft(2, '0');
-    final minute = expiresAt.minute.toString().padLeft(2, '0');
-    return '$hour.$minute WIB';
-  }
+  String get formattedTotalPrice => Formatters.rupiah(totalPrice);
+  String get formattedDeadline => Formatters.timeWib(expiresAt);
 }

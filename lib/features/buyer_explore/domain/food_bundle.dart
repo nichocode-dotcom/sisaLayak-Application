@@ -1,12 +1,23 @@
-enum BundleCategory {
-  all('Semua'),
-  bakery('Roti & Kue'),
-  riceAndDishes('Nasi & Lauk'),
-  beverages('Minuman'),
-  traditionalSnacks('Jajanan Pasar');
+import 'package:sisa_layak_app/core/utils/formatters.dart';
 
-  const BundleCategory(this.label);
+/// Matches `bundle_category` enum in docs/SCHEMASQL.md.
+enum BundleCategory {
+  bakery('roti_kue', 'Roti & Kue'),
+  riceAndDishes('nasi_lauk', 'Nasi & Lauk'),
+  beverages('minuman', 'Minuman'),
+  traditionalSnacks('jajanan_pasar', 'Jajanan Pasar');
+
+  const BundleCategory(this.apiValue, this.label);
+
+  final String apiValue;
   final String label;
+
+  static BundleCategory fromApiValue(String value) {
+    return BundleCategory.values.firstWhere(
+      (category) => category.apiValue == value,
+      orElse: () => BundleCategory.bakery,
+    );
+  }
 }
 
 class FoodBundle {
@@ -51,34 +62,11 @@ class FoodBundle {
     return (((originalPrice - discountedPrice) / originalPrice) * 100).round();
   }
 
-  String get formattedDiscountedPrice => _formatRupiah(discountedPrice);
-  String get formattedOriginalPrice => _formatRupiah(originalPrice);
-
-  String get formattedDistance {
-    final formatted = distanceKm.toStringAsFixed(1).replaceAll('.', ',');
-    return '$formatted km';
-  }
+  String get formattedDiscountedPrice => Formatters.rupiah(discountedPrice);
+  String get formattedOriginalPrice => Formatters.rupiah(originalPrice);
+  String get formattedDistance => Formatters.distanceKm(distanceKm);
 
   String get formattedPickupWindow {
-    return '${_formatTime(pickupStartAt)}–${_formatTime(pickupEndAt)}';
-  }
-
-  static String _formatTime(DateTime time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour.$minute';
-  }
-
-  static String _formatRupiah(int amount) {
-    final digits = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      final reverseIndex = digits.length - i;
-      buffer.write(digits[i]);
-      if (reverseIndex > 1 && reverseIndex % 3 == 1) {
-        buffer.write('.');
-      }
-    }
-    return 'Rp$buffer';
+    return '${Formatters.time(pickupStartAt)}–${Formatters.time(pickupEndAt)}';
   }
 }

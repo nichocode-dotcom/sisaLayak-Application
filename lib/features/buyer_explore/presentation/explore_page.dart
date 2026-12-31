@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sisa_layak_app/core/constants/app_colors.dart';
+import 'package:sisa_layak_app/core/widgets/app_page_header.dart';
 import 'package:sisa_layak_app/features/buyer_explore/domain/food_bundle.dart';
 import 'package:sisa_layak_app/features/buyer_explore/presentation/bundle_detail_screen.dart';
 import 'package:sisa_layak_app/features/buyer_explore/presentation/buyer_explore_controller.dart';
 import 'package:sisa_layak_app/features/buyer_explore/presentation/widgets/bundle_card.dart';
 import 'package:sisa_layak_app/features/buyer_explore/presentation/widgets/explore_state_views.dart';
-import 'package:sisa_layak_app/features/buyer_explore/presentation/widgets/location_banner.dart';
 
 class ExplorePage extends StatefulWidget {
-  const ExplorePage({super.key});
+  const ExplorePage({super.key, this.onOpenProfileTab});
+
+  final VoidCallback? onOpenProfileTab;
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
@@ -55,7 +58,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 const Text(
                   'Pilih lokasi sementara',
                   style: TextStyle(
-                    color: Color(0xFF1A2421),
+                    color: AppColors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -66,11 +69,14 @@ class _ExplorePageState extends State<ExplorePage> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(
                       Icons.location_on_outlined,
-                      color: Color(0xFF176B56),
+                      color: AppColors.primaryAction,
                     ),
                     title: Text(location),
                     trailing: _controller.locationLabel == location
-                        ? const Icon(Icons.check, color: Color(0xFF176B56))
+                        ? const Icon(
+                            Icons.check,
+                            color: AppColors.primaryAction,
+                          )
                         : null,
                     onTap: () {
                       _controller.setLocationLabel(location);
@@ -107,136 +113,196 @@ class _ExplorePageState extends State<ExplorePage> {
 
         return RefreshIndicator(
           onRefresh: _controller.loadBundles,
-          color: const Color(0xFF176B56),
+          color: AppColors.primaryAction,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            padding: EdgeInsets.zero,
             children: [
-              const Text(
-                'Makan enak,\nlebih hemat.',
-                style: TextStyle(
-                  color: Color(0xFF1A2421),
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Temukan paket makanan yang masih layak di sekitarmu.',
-                style: TextStyle(color: Color(0xFF46534F), height: 1.5),
-              ),
-              const SizedBox(height: 16),
-              LocationBanner(
-                locationLabel: _controller.locationLabel,
-                onTap: _handleLocationTap,
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onChanged: _controller.setSearchQuery,
-                decoration: InputDecoration(
-                  hintText: 'Cari paket atau gerai',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _controller.searchQuery.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Hapus pencarian',
-                          onPressed: () {
-                            _searchController.clear();
-                            _controller.setSearchQuery('');
-                          },
-                          icon: const Icon(Icons.close),
+              BrandedHeroHeader(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _HeaderLocationPill(
+                            label: _controller.locationLabel,
+                            onTap: _handleLocationTap,
+                          ),
                         ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF879792)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF879792)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF176B56),
-                      width: 2,
+                        if (widget.onOpenProfileTab != null) ...[
+                          const SizedBox(width: 10),
+                          HeaderIconButton(
+                            icon: Icons.person_outline,
+                            tooltip: 'Buka profil akun',
+                            onTap: widget.onOpenProfileTab!,
+                            inHeroHeader: true,
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Kategori',
-                style: TextStyle(
-                  color: Color(0xFF1A2421),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: BundleCategory.values.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final category = BundleCategory.values[index];
-                    final selected = category == _controller.selectedCategory;
-                    return ChoiceChip(
-                      label: Text(category.label),
-                      selected: selected,
-                      showCheckmark: false,
-                      onSelected: (_) => _controller.setCategory(category),
-                      selectedColor: const Color(0xFFE8F8F4),
-                      backgroundColor: Colors.white,
-                      side: BorderSide(
-                        color: selected
-                            ? const Color(0xFF176B56)
-                            : const Color(0xFF879792),
-                      ),
-                      labelStyle: TextStyle(
-                        color: selected
-                            ? const Color(0xFF176B56)
-                            : const Color(0xFF1A2421),
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Paket di sekitar',
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Makan enak, lebih hemat.',
                       style: TextStyle(
-                        color: Color(0xFF1A2421),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        color: AppColors.headerTextPrimary,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        height: 1.2,
                       ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Temukan paket makanan layak konsumsi di sekitarmu.',
+                      style: TextStyle(
+                        color: AppColors.headerTextSecondary,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onChanged: _controller.setSearchQuery,
+                      decoration: InputDecoration(
+                        hintText: 'Cari paket atau nama gerai',
+                        hintStyle: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: AppColors.primaryAction,
+                        ),
+                        suffixIcon: _controller.searchQuery.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Hapus pencarian',
+                                onPressed: () {
+                                  _searchController.clear();
+                                  _controller.setSearchQuery('');
+                                },
+                                icon: const Icon(Icons.close),
+                              ),
+                        filled: true,
+                        fillColor: AppColors.headerSurface,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: AppColors.headerBorder,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: AppColors.headerBorder,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: AppColors.primaryAction,
+                            width: 1.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Kategori',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          height: 44,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: BundleCategory.values.length + 1,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 8),
+                            itemBuilder: (context, index) {
+                              final BundleCategory? category = index == 0
+                                  ? null
+                                  : BundleCategory.values[index - 1];
+                              final label = category?.label ?? 'Semua';
+                              final selected =
+                                  category == _controller.selectedCategory;
+                              return ChoiceChip(
+                                label: Text(label),
+                                selected: selected,
+                                showCheckmark: false,
+                                onSelected: (_) =>
+                                    _controller.setCategory(category),
+                                selectedColor: AppColors.primarySoft,
+                                backgroundColor: AppColors.surface,
+                                side: BorderSide(
+                                  color: selected
+                                      ? AppColors.primaryAction
+                                      : AppColors.inputBorder,
+                                ),
+                                labelStyle: TextStyle(
+                                  color: selected
+                                      ? AppColors.primaryAction
+                                      : AppColors.textPrimary,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Paket di sekitar',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (_controller.status == BuyerExploreStatus.data)
+                              Text(
+                                '${visibleBundles.length} paket',
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        _buildContent(visibleBundles),
+                      ],
                     ),
                   ),
-                  if (_controller.status == BuyerExploreStatus.data)
-                    Text(
-                      '${visibleBundles.length} paket',
-                      style: const TextStyle(
-                        color: Color(0xFF46534F),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                ],
+                ),
               ),
-              const SizedBox(height: 12),
-              _buildContent(visibleBundles),
             ],
           ),
         );
@@ -280,5 +346,77 @@ class _ExplorePageState extends State<ExplorePage> {
           ],
         );
     }
+  }
+}
+
+class _HeaderLocationPill extends StatelessWidget {
+  const _HeaderLocationPill({
+    required this.label,
+    required this.onTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.headerSurface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.headerBorder),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.location_on_outlined,
+                size: 18,
+                color: AppColors.primaryAction,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Lokasi aktif',
+                      style: TextStyle(
+                        color: AppColors.headerTextSecondary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.headerTextPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 20,
+                color: AppColors.headerTextSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

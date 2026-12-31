@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sisa_layak_app/core/utils/formatters.dart';
 import 'package:sisa_layak_app/features/buyer_explore/domain/food_bundle.dart';
 
 class BundleDetailScreen extends StatefulWidget {
@@ -151,19 +152,6 @@ class _BundleDetailScreenState extends State<BundleDetailScreen> {
         );
       },
     );
-  }
-
-  static String _formatRupiah(int amount) {
-    final digits = amount.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      final reverseIndex = digits.length - i;
-      buffer.write(digits[i]);
-      if (reverseIndex > 1 && reverseIndex % 3 == 1) {
-        buffer.write('.');
-      }
-    }
-    return 'Rp$buffer';
   }
 
   @override
@@ -458,7 +446,7 @@ class _BundleDetailScreenState extends State<BundleDetailScreen> {
                             ),
                           )
                         : Text(
-                            'Pesan • ${_formatRupiah(totalPrice)}',
+                            'Pesan • ${Formatters.rupiah(totalPrice)}',
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -484,8 +472,6 @@ class _BundleDetailScreenState extends State<BundleDetailScreen> {
         return Icons.local_cafe_outlined;
       case BundleCategory.traditionalSnacks:
         return Icons.cake_outlined;
-      case BundleCategory.all:
-        return Icons.fastfood_outlined;
     }
   }
 }

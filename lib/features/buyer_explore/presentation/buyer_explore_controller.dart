@@ -12,27 +12,26 @@ class BuyerExploreController extends ChangeNotifier {
 
   BuyerExploreStatus _status = BuyerExploreStatus.loading;
   String? _errorMessage;
-  BundleCategory _selectedCategory = BundleCategory.all;
+  BundleCategory? _selectedCategory;
   String _searchQuery = '';
   String _locationLabel = 'Lokasi belum dipilih';
   List<FoodBundle> _bundles = const [];
 
   BuyerExploreStatus get status => _status;
   String? get errorMessage => _errorMessage;
-  BundleCategory get selectedCategory => _selectedCategory;
+  BundleCategory? get selectedCategory => _selectedCategory;
   String get searchQuery => _searchQuery;
   String get locationLabel => _locationLabel;
   List<FoodBundle> get bundles => _bundles;
 
   bool get hasActiveFilters =>
-      _selectedCategory != BundleCategory.all || _searchQuery.trim().isNotEmpty;
+      _selectedCategory != null || _searchQuery.trim().isNotEmpty;
 
   List<FoodBundle> get visibleBundles {
     final query = _searchQuery.trim().toLowerCase();
     return _bundles.where((bundle) {
       final matchesCategory =
-          _selectedCategory == BundleCategory.all ||
-          bundle.category == _selectedCategory;
+          _selectedCategory == null || bundle.category == _selectedCategory;
       final matchesSearch =
           query.isEmpty ||
           bundle.title.toLowerCase().contains(query) ||
@@ -59,7 +58,7 @@ class BuyerExploreController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCategory(BundleCategory category) {
+  void setCategory(BundleCategory? category) {
     if (_selectedCategory == category) return;
     _selectedCategory = category;
     notifyListeners();
@@ -72,7 +71,7 @@ class BuyerExploreController extends ChangeNotifier {
   }
 
   void resetFilters() {
-    _selectedCategory = BundleCategory.all;
+    _selectedCategory = null;
     _searchQuery = '';
     notifyListeners();
   }

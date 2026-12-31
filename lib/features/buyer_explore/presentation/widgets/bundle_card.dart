@@ -157,8 +157,6 @@ class BundleCard extends StatelessWidget {
         return Icons.local_cafe_outlined;
       case BundleCategory.traditionalSnacks:
         return Icons.cake_outlined;
-      case BundleCategory.all:
-        return Icons.fastfood_outlined;
     }
   }
 }
