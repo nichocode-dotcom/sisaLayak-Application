@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sisa_layak_app/core/constants/app_colors.dart';
+import 'package:sisa_layak_app/core/widgets/app_page_header.dart';
 import 'package:sisa_layak_app/features/orders/domain/order_item.dart';
 import 'package:sisa_layak_app/features/orders/presentation/orders_controller.dart';
 import 'package:sisa_layak_app/features/orders/presentation/qr_ticket_screen.dart';
@@ -45,10 +47,15 @@ class _OrdersPageState extends State<OrdersPage> {
       length: 2,
       child: Column(
         children: [
+          const SectionPageHeader(
+            title: 'Pesanan',
+            subtitle: 'Pantau tiket pengambilan dan riwayat transaksi Anda.',
+            showBottomBorder: false,
+          ),
           const TabBar(
-            labelColor: Color(0xFF176B56),
-            unselectedLabelColor: Color(0xFF46534F),
-            indicatorColor: Color(0xFF176B56),
+            labelColor: AppColors.primaryAction,
+            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: AppColors.primaryAction,
             tabs: [
               Tab(text: 'Aktif'),
               Tab(text: 'Riwayat'),

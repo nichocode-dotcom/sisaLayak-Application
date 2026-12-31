@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sisa_layak_app/core/widgets/app_page_header.dart';
+import 'package:sisa_layak_app/features/auth/data/auth_repository.dart';
 import 'package:sisa_layak_app/features/auth/presentation/login_screen.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -9,9 +11,19 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  String _fullName = 'Pembeli SisaLayak';
-  String _phone = '081234567890';
+  late String _fullName;
+  late String _phone;
+  late String _email;
   String _defaultAddress = 'Jl. Kaliurang KM 5, Sleman, Yogyakarta';
+
+  @override
+  void initState() {
+    super.initState();
+    final user = DummyAuthRepository.instance.currentSession?.user;
+    _fullName = user?.fullName ?? 'Pembeli SisaLayak';
+    _phone = user?.phone ?? '081234567890';
+    _email = user?.email ?? 'pembeli@sisalayak.id';
+  }
 
   void _editProfile() {
     final nameController = TextEditingController(text: _fullName);
@@ -129,6 +141,8 @@ class _ProfilePageState extends State<ProfilePage> {
     );
 
     if (confirmed != true || !mounted) return;
+    await DummyAuthRepository.instance.logout();
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
       (route) => false,
@@ -139,9 +153,13 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        const SectionPageHeader(
+          title: 'Profil',
+          subtitle: 'Kelola data akun dan alamat pengambilan default.',
+        ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             children: [
               Container(
                 padding: const EdgeInsets.all(16),
@@ -182,9 +200,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               fontSize: 13,
                             ),
                           ),
-                          const Text(
-                            'pembeli@sisalayak.id',
-                            style: TextStyle(
+                          Text(
+                            _email,
+                            style: const TextStyle(
                               color: Color(0xFF46534F),
                               fontSize: 12,
                             ),

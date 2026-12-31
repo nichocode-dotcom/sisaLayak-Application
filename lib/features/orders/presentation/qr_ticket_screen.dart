@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sisa_layak_app/core/utils/app_snackbar.dart';
 import 'package:sisa_layak_app/features/orders/domain/order_item.dart';
 
 class QrTicketScreen extends StatefulWidget {
@@ -51,12 +52,16 @@ class _QrTicketScreenState extends State<QrTicketScreen> {
 
     if (success) {
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pesanan berhasil dibatalkan.')),
+      AppSnackbar.show(
+        context,
+        message: 'Pesanan dibatalkan.',
+        type: AppSnackbarType.success,
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal membatalkan pesanan.')),
+      AppSnackbar.show(
+        context,
+        message: 'Gagal membatalkan pesanan.',
+        type: AppSnackbarType.error,
       );
     }
   }
@@ -86,7 +91,7 @@ class _QrTicketScreenState extends State<QrTicketScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: order.status == OrderStatus.pickedUp
+                      color: order.status == OrderStatus.completed
                           ? const Color(0xFFE8F8F4)
                           : const Color(0xFFFCE8E6),
                       borderRadius: BorderRadius.circular(8),
@@ -94,7 +99,7 @@ class _QrTicketScreenState extends State<QrTicketScreen> {
                     child: Text(
                       order.status.label,
                       style: TextStyle(
-                        color: order.status == OrderStatus.pickedUp
+                        color: order.status == OrderStatus.completed
                             ? const Color(0xFF176B56)
                             : const Color(0xFFB3261E),
                         fontSize: 12,
@@ -167,12 +172,10 @@ class _QrTicketScreenState extends State<QrTicketScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Membuka rute peta ke gerai...',
-                              ),
-                            ),
+                          AppSnackbar.show(
+                            context,
+                            message: 'Membuka rute peta ke gerai.',
+                            type: AppSnackbarType.info,
                           );
                         },
                         icon: const Icon(Icons.directions_outlined, size: 18),
@@ -183,10 +186,10 @@ class _QrTicketScreenState extends State<QrTicketScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Menghubungi gerai...'),
-                            ),
+                          AppSnackbar.show(
+                            context,
+                            message: 'Menghubungi gerai.',
+                            type: AppSnackbarType.info,
                           );
                         },
                         icon: const Icon(Icons.call_outlined, size: 18),

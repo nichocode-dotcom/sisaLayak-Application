@@ -13,18 +13,17 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
 
-  static const _titles = ['Jelajah', 'Pesanan', 'Profil'];
-
   @override
   Widget build(BuildContext context) {
-    const pages = [
-      ExplorePage(),
-      OrdersPage(),
-      ProfilePage(),
+    final pages = [
+      ExplorePage(
+        onOpenProfileTab: () => setState(() => _selectedIndex = 2),
+      ),
+      const OrdersPage(),
+      const ProfilePage(),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_selectedIndex]), centerTitle: false),
       body: IndexedStack(index: _selectedIndex, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
