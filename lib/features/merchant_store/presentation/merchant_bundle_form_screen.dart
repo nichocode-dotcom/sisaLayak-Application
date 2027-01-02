@@ -48,10 +48,10 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
       text: bundle?.description ?? '',
     );
     _originalPriceController = TextEditingController(
-      text: bundle != null ? '${bundle.originalPrice}' : '',
+      text: bundle != null ? Formatters.thousands(bundle.originalPrice) : '',
     );
     _discountedPriceController = TextEditingController(
-      text: bundle != null ? '${bundle.discountedPrice}' : '',
+      text: bundle != null ? Formatters.thousands(bundle.discountedPrice) : '',
     );
     _stockController = TextEditingController(
       text: bundle != null ? '${bundle.stockTotal}' : '5',
@@ -211,8 +211,10 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
     final isFormValid = _formKey.currentState!.validate();
     if (!isFormValid || !isTimeValid) return;
 
-    final originalPrice = int.parse(_originalPriceController.text.trim());
-    final discountedPrice = int.parse(_discountedPriceController.text.trim());
+    final originalPrice =
+        Formatters.parseCurrency(_originalPriceController.text) ?? 0;
+    final discountedPrice =
+        Formatters.parseCurrency(_discountedPriceController.text) ?? 0;
     final stockTotal = int.parse(_stockController.text.trim());
 
     final now = DateTime.now();
@@ -252,7 +254,7 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
         context,
         message: _isEditing
             ? 'Perubahan paket disimpan.'
-            : 'Paket baru ditayangkan.',
+            : 'Paket baru ditambahkan.',
         type: AppSnackbarType.success,
       );
       Navigator.of(context).pop();
@@ -267,9 +269,11 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final originalParsed = int.tryParse(_originalPriceController.text.trim());
-    final discountedParsed = int.tryParse(
-      _discountedPriceController.text.trim(),
+    final originalParsed = Formatters.parseCurrency(
+      _originalPriceController.text,
+    );
+    final discountedParsed = Formatters.parseCurrency(
+      _discountedPriceController.text,
     );
     final hasValidDiscountPreview =
         originalParsed != null &&
@@ -389,7 +393,7 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Kategori makanan',
+                    'Kategori',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 14,
@@ -445,17 +449,19 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
                         child: TextFormField(
                           controller: _originalPriceController,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
+                          inputFormatters: const [
+                            ThousandsSeparatorInputFormatter(),
                           ],
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Harga asli (Rp)',
-                            hintText: '40000',
+                            hintText: '40.000',
                             border: OutlineInputBorder(),
                           ),
                           validator: (value) {
-                            final parsed = int.tryParse(value?.trim() ?? '');
+                            final parsed = Formatters.parseCurrency(
+                              value ?? '',
+                            );
                             if (parsed == null || parsed <= 0) {
                               return 'Harga asli harus lebih dari 0.';
                             }
@@ -468,24 +474,24 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
                         child: TextFormField(
                           controller: _discountedPriceController,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
+                          inputFormatters: const [
+                            ThousandsSeparatorInputFormatter(),
                           ],
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Harga diskon (Rp)',
-                            hintText: '18000',
+                            hintText: '18.000',
                             border: OutlineInputBorder(),
                           ),
                           validator: (value) {
-                            final discounted = int.tryParse(
-                              value?.trim() ?? '',
+                            final discounted = Formatters.parseCurrency(
+                              value ?? '',
                             );
                             if (discounted == null || discounted <= 0) {
                               return 'Harga diskon harus lebih dari 0.';
                             }
-                            final original = int.tryParse(
-                              _originalPriceController.text.trim(),
+                            final original = Formatters.parseCurrency(
+                              _originalPriceController.text,
                             );
                             if (original != null && discounted >= original) {
                               return 'Harus lebih murah dari harga asli.';
@@ -612,7 +618,7 @@ class _MerchantBundleFormScreenState extends State<MerchantBundleFormScreen> {
                           : Text(
                               _isEditing
                                   ? 'Simpan Perubahan'
-                                  : 'Tayangkan Paket',
+                                  : 'Tambah Paket',
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
