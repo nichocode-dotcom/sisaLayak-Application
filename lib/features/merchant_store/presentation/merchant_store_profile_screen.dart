@@ -27,9 +27,9 @@ class _MerchantStoreProfileScreenState
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _addressController;
-  late final TextEditingController _latController;
-  late final TextEditingController _lngController;
 
+  late double _latitude;
+  late double _longitude;
   late TimeOfDay _closeTime;
   late bool _isOpen;
   bool _isSaving = false;
@@ -64,12 +64,8 @@ class _MerchantStoreProfileScreenState
     final MerchantStore? store = widget.controller.store;
     _nameController = TextEditingController(text: store?.storeName ?? '');
     _addressController = TextEditingController(text: store?.address ?? '');
-    _latController = TextEditingController(
-      text: store != null ? store.latitude.toStringAsFixed(4) : '-7.7621',
-    );
-    _lngController = TextEditingController(
-      text: store != null ? store.longitude.toStringAsFixed(4) : '110.3792',
-    );
+    _latitude = store?.latitude ?? -7.7621;
+    _longitude = store?.longitude ?? 110.3792;
     _closeTime = _parseCloseTime(store?.closeTime ?? '22:00');
     _isOpen = store?.isOpen ?? true;
     _hasHydratedFromStore = store != null;
@@ -84,8 +80,8 @@ class _MerchantStoreProfileScreenState
       setState(() {
         _nameController.text = store.storeName;
         _addressController.text = store.address;
-        _latController.text = store.latitude.toStringAsFixed(4);
-        _lngController.text = store.longitude.toStringAsFixed(4);
+        _latitude = store.latitude;
+        _longitude = store.longitude;
         _closeTime = _parseCloseTime(store.closeTime);
         _isOpen = store.isOpen;
         _hasHydratedFromStore = true;
@@ -100,8 +96,6 @@ class _MerchantStoreProfileScreenState
     widget.controller.removeListener(_onControllerUpdated);
     _nameController.dispose();
     _addressController.dispose();
-    _latController.dispose();
-    _lngController.dispose();
     super.dispose();
   }
 
@@ -139,6 +133,22 @@ class _MerchantStoreProfileScreenState
     setState(() => _closeTime = picked);
   }
 
+  void _useCurrentLocation() {
+    final current = _locationPresets.first;
+    setState(() {
+      _latitude = current.lat;
+      _longitude = current.lng;
+      if (_addressController.text.trim().isEmpty) {
+        _addressController.text = current.label;
+      }
+    });
+    AppSnackbar.show(
+      context,
+      message: 'Lokasi saat ini diterapkan.',
+      type: AppSnackbarType.success,
+    );
+  }
+
   void _pickPresetLocation() {
     showModalBottomSheet<void>(
       context: context,
@@ -154,7 +164,7 @@ class _MerchantStoreProfileScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Pilih titik lokasi pratinjau',
+                  'Pilih lokasi gerai',
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 17,
@@ -184,11 +194,9 @@ class _MerchantStoreProfileScreenState
                     ),
                     onTap: () {
                       setState(() {
-                        _latController.text = preset.lat.toStringAsFixed(4);
-                        _lngController.text = preset.lng.toStringAsFixed(4);
-                        if (_addressController.text.trim().isEmpty) {
-                          _addressController.text = preset.label;
-                        }
+                        _latitude = preset.lat;
+                        _longitude = preset.lng;
+                        _addressController.text = preset.label;
                       });
                       Navigator.of(context).pop();
                     },
@@ -205,16 +213,12 @@ class _MerchantStoreProfileScreenState
     if (_isSaving) return;
     if (!_formKey.currentState!.validate()) return;
 
-    final latitude = double.tryParse(_latController.text.trim());
-    final longitude = double.tryParse(_lngController.text.trim());
-    if (latitude == null || longitude == null) return;
-
     setState(() => _isSaving = true);
     final success = await widget.controller.saveStore(
       storeName: _nameController.text,
       address: _addressController.text,
-      latitude: latitude,
-      longitude: longitude,
+      latitude: _latitude,
+      longitude: _longitude,
       closeTime: _formatCloseTimeApi(_closeTime),
       isOpen: _isOpen,
     );
@@ -238,6 +242,54 @@ class _MerchantStoreProfileScreenState
         type: AppSnackbarType.error,
       );
     }
+  }
+
+  void _showAccountDetails() {
+    final user = DummyAuthRepository.instance.currentSession?.user;
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Informasi Lengkap Akun',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _AccountDetailRow(
+                  label: 'Nama lengkap',
+                  value: user?.fullName ?? 'Penjual UMKM',
+                ),
+                const Divider(height: 20, color: AppColors.border),
+                const _AccountDetailRow(label: 'Peran', value: 'Penjual UMKM'),
+                const Divider(height: 20, color: AppColors.border),
+                _AccountDetailRow(
+                  label: 'Email',
+                  value: user?.email ?? 'penjual@sisalayak.id',
+                ),
+                const Divider(height: 20, color: AppColors.border),
+                _AccountDetailRow(
+                  label: 'Nomor telepon',
+                  value: user?.phone ?? '-',
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _confirmLogout() async {
@@ -285,6 +337,84 @@ class _MerchantStoreProfileScreenState
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 20,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      border: Border.all(color: AppColors.border),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.primaryAction.withValues(
+                                alpha: 0.25,
+                              ),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.person_rounded,
+                            size: 38,
+                            color: AppColors.primaryAction,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          user?.fullName ?? 'Penjual UMKM',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            'Penjual UMKM',
+                            style: TextStyle(
+                              color: AppColors.primaryAction,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton.icon(
+                          onPressed: _showAccountDetails,
+                          icon: const Icon(Icons.info_outline, size: 16),
+                          label: const Text(
+                            'Informasi lengkap',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.primaryAction,
+                            minimumSize: const Size(44, 40),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
                   const Text(
                     'Identitas & Lokasi Gerai',
                     style: TextStyle(
@@ -295,7 +425,7 @@ class _MerchantStoreProfileScreenState
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Informasi ini digunakan pembeli untuk menghitung jarak dan melihat jam pengambilan.',
+                    'Bagian ini digunakan untuk menampilkan informasi gerai kepada pembeli.',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
@@ -335,66 +465,77 @@ class _MerchantStoreProfileScreenState
                       return null;
                     },
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _latController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            signed: true,
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Lintang (Latitude)',
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: (value) {
-                            final parsed = double.tryParse(value?.trim() ?? '');
-                            if (parsed == null || parsed < -90 || parsed > 90) {
-                              return 'Koordinat lintang tidak valid.';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _lngController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            signed: true,
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Bujur (Longitude)',
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: (value) {
-                            final parsed = double.tryParse(value?.trim() ?? '');
-                            if (parsed == null ||
-                                parsed < -180 ||
-                                parsed > 180) {
-                              return 'Koordinat bujur tidak valid.';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Titik lokasi gerai',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: _pickPresetLocation,
-                      icon: const Icon(Icons.my_location_outlined, size: 18),
-                      label: const Text('Pilih titik lokasi pratinjau'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primaryAction,
-                        side: const BorderSide(color: AppColors.border),
-                        minimumSize: const Size(44, 44),
-                      ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      border: Border.all(color: AppColors.border),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 18,
+                              color: AppColors.primaryAction,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Titik terpasang (${_latitude.toStringAsFixed(4)}, ${_longitude.toStringAsFixed(4)})',
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.tonalIcon(
+                              onPressed: _useCurrentLocation,
+                              icon: const Icon(
+                                Icons.my_location_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Gunakan lokasi saat ini'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.primarySoft,
+                                foregroundColor: AppColors.primaryAction,
+                                minimumSize: const Size(44, 44),
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: _pickPresetLocation,
+                              icon: const Icon(Icons.map_outlined, size: 18),
+                              label: const Text('Pilih lokasi sendiri'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.textPrimary,
+                                side: const BorderSide(color: AppColors.border),
+                                minimumSize: const Size(44, 44),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -504,87 +645,44 @@ class _MerchantStoreProfileScreenState
                             ),
                     ),
                   ),
-                  const SizedBox(height: 28),
-                  const Divider(color: AppColors.border),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Akun Penjual',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      border: Border.all(color: AppColors.border),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user?.fullName ?? 'Penjual UMKM',
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user?.email ?? 'penjual@sisalayak.id',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                        if (user?.phone != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            user!.phone!,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 48,
-                    child: OutlinedButton.icon(
-                      onPressed: _confirmLogout,
-                      icon: const Icon(Icons.logout, size: 18),
-                      label: const Text(
-                        'Keluar dari Akun',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.statusDanger,
-                        side: const BorderSide(color: AppColors.statusDanger),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
         );
 
+    final logoutButton = Tooltip(
+      message: 'Keluar dari Akun',
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: _confirmLogout,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Icon(
+              Icons.logout_rounded,
+              size: 20,
+              color: AppColors.statusDanger,
+            ),
+          ),
+        ),
+      ),
+    );
+
     if (widget.isTab) {
       return Column(
         children: [
-          const SectionPageHeader(
+          SectionPageHeader(
             title: 'Profil Gerai',
-            subtitle: 'Atur identitas usaha, lokasi GPS, jam tutup, dan akun.',
+            subtitle: 'Atur akun, identitas usaha, lokasi, dan jam tutup.',
+            trailing: logoutButton,
           ),
           Expanded(child: formBody),
         ],
@@ -592,8 +690,53 @@ class _MerchantStoreProfileScreenState
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil Gerai'), centerTitle: false),
+      appBar: AppBar(
+        title: const Text('Profil Gerai'),
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(child: logoutButton),
+          ),
+        ],
+      ),
       body: SafeArea(child: formBody),
+    );
+  }
+}
+
+class _AccountDetailRow extends StatelessWidget {
+  const _AccountDetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 116,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
