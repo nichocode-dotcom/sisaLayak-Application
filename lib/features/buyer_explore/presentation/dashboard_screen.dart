@@ -16,9 +16,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      ExplorePage(
-        onOpenProfileTab: () => setState(() => _selectedIndex = 2),
-      ),
+      const ExplorePage(),
       const OrdersPage(),
       const ProfilePage(),
     ];
