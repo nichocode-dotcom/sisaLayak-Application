@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sisa_layak_app/core/constants/app_colors.dart';
-import 'package:sisa_layak_app/core/utils/app_snackbar.dart';
 import 'package:sisa_layak_app/core/utils/formatters.dart';
 import 'package:sisa_layak_app/core/widgets/app_page_header.dart';
 import 'package:sisa_layak_app/features/merchant_store/domain/merchant_store.dart';
@@ -22,28 +21,6 @@ class MerchantHomePage extends StatelessWidget {
   final VoidCallback onOpenCreateBundle;
   final VoidCallback onOpenBundlesTab;
   final int? pendingOrdersCount;
-
-  Future<void> _handleToggleOpen(BuildContext context, bool nextOpen) async {
-    final success = await controller.toggleStoreOpen(nextOpen);
-    if (!context.mounted) return;
-
-    if (!success) {
-      AppSnackbar.show(
-        context,
-        message: 'Gagal memperbarui status gerai.',
-        type: AppSnackbarType.error,
-      );
-      return;
-    }
-
-    AppSnackbar.show(
-      context,
-      message: nextOpen ? 'Gerai dibuka kembali.' : 'Gerai ditutup sementara.',
-      type: nextOpen ? AppSnackbarType.success : AppSnackbarType.warning,
-      actionLabel: 'Tutup',
-      onAction: () => AppSnackbar.clear(context),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,8 +150,6 @@ class MerchantHomePage extends StatelessWidget {
         children: [
           _MerchantHeroHeader(
             store: store,
-            isUpdating: controller.isUpdatingStoreStatus,
-            onToggleOpen: (value) => _handleToggleOpen(context, value),
             onOpenProfile: onOpenStoreProfile,
           ),
           Center(
@@ -321,20 +296,6 @@ class MerchantHomePage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Informasi gerai',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _StoreInfoTile(
-                      store: store,
-                      onTap: onOpenStoreProfile,
-                    ),
                   ],
                 ),
               ),
@@ -349,14 +310,10 @@ class MerchantHomePage extends StatelessWidget {
 class _MerchantHeroHeader extends StatelessWidget {
   const _MerchantHeroHeader({
     required this.store,
-    required this.isUpdating,
-    required this.onToggleOpen,
     required this.onOpenProfile,
   });
 
   final MerchantStore store;
-  final bool isUpdating;
-  final ValueChanged<bool> onToggleOpen;
   final VoidCallback onOpenProfile;
 
   @override
@@ -371,40 +328,6 @@ class _MerchantHeroHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              const Text(
-                'Beranda Gerai',
-                style: TextStyle(
-                  color: AppColors.headerTextSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  isOpen ? 'Gerai Buka' : 'Gerai Tutup',
-                  style: TextStyle(
-                    color: badgeFg,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -434,22 +357,30 @@ class _MerchantHeroHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Semantics(
-                label: 'Sakelar status buka gerai',
-                toggled: isOpen,
-                child: Switch(
-                  value: isOpen,
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: AppColors.primaryAction,
-                  onChanged: isUpdating ? null : onToggleOpen,
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  isOpen ? 'Gerai Buka' : 'Gerai Tutup',
+                  style: TextStyle(
+                    color: badgeFg,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
             decoration: BoxDecoration(
               color: AppColors.headerSurface,
               border: Border.all(color: AppColors.headerBorder),
@@ -458,30 +389,88 @@ class _MerchantHeroHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      isOpen
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 17,
-                      color: AppColors.primaryAction,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        isOpen
-                            ? 'Paket aktif sedang tampil di katalog pembeli sekitar.'
-                            : 'Gerai nonaktif sementara. Pembeli tidak melihat paket Anda.',
-                        style: const TextStyle(
-                          color: AppColors.headerTextSecondary,
-                          fontSize: 12,
-                          height: 1.4,
+                if (!isOpen) ...[
+                  const Row(
+                    children: [
+                      Icon(
+                        Icons.visibility_off_outlined,
+                        size: 17,
+                        color: AppColors.statusWarning,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Gerai sedang tutup. Paket Anda tidak tampil di katalog pembeli.',
+                          style: TextStyle(
+                            color: AppColors.headerTextSecondary,
+                            fontSize: 12,
+                            height: 1.4,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppColors.headerBorder,
                     ),
-                  ],
+                  ),
+                ],
+                InkWell(
+                  onTap: onOpenProfile,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 1),
+                          child: Icon(
+                            Icons.location_on_outlined,
+                            size: 17,
+                            color: AppColors.primaryAction,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                store.address,
+                                style: const TextStyle(
+                                  color: AppColors.headerTextPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.35,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Koordinat GPS: ${store.formattedCoordinates}',
+                                style: const TextStyle(
+                                  color: AppColors.headerTextSecondary,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: AppColors.headerTextSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 4),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
@@ -619,71 +608,6 @@ class _CompactMetricCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StoreInfoTile extends StatelessWidget {
-  const _StoreInfoTile({
-    required this.store,
-    required this.onTap,
-  });
-
-  final MerchantStore store;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.location_on_outlined,
-                color: AppColors.primaryAction,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      store.address,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Koordinat GPS: ${store.formattedCoordinates}',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-            ],
-          ),
-        ),
       ),
     );
   }

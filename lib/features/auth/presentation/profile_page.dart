@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sisa_layak_app/core/constants/app_colors.dart';
 import 'package:sisa_layak_app/core/widgets/app_page_header.dart';
 import 'package:sisa_layak_app/features/auth/data/auth_repository.dart';
 import 'package:sisa_layak_app/features/auth/presentation/login_screen.dart';
@@ -23,6 +24,66 @@ class _ProfilePageState extends State<ProfilePage> {
     _fullName = user?.fullName ?? 'Pembeli SisaLayak';
     _phone = user?.phone ?? '081234567890';
     _email = user?.email ?? 'pembeli@sisalayak.id';
+  }
+
+  void _showAccountDetails() {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Informasi Lengkap Akun',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _DetailRow(label: 'Nama lengkap', value: _fullName),
+                const Divider(height: 20, color: AppColors.border),
+                const _DetailRow(label: 'Peran', value: 'Pembeli'),
+                const Divider(height: 20, color: AppColors.border),
+                _DetailRow(label: 'Email', value: _email),
+                const Divider(height: 20, color: AppColors.border),
+                _DetailRow(label: 'Nomor telepon', value: _phone),
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 46,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _editProfile();
+                    },
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text(
+                      'Ubah profil',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primaryAction,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _editProfile() {
@@ -151,71 +212,111 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final logoutButton = Tooltip(
+      message: 'Keluar dari Akun',
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: _confirmLogout,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Icon(
+              Icons.logout_rounded,
+              size: 20,
+              color: AppColors.statusDanger,
+            ),
+          ),
+        ),
+      ),
+    );
+
     return Column(
       children: [
-        const SectionPageHeader(
+        SectionPageHeader(
           title: 'Profil',
           subtitle: 'Kelola data akun dan alamat pengambilan default.',
+          trailing: logoutButton,
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: const Color(0xFFE2EBE8)),
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.surface,
+                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    const CircleAvatar(
-                      radius: 28,
-                      backgroundColor: Color(0xFFE8F8F4),
-                      child: Icon(
-                        Icons.person_outline,
-                        size: 28,
-                        color: Color(0xFF176B56),
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primaryAction.withValues(
+                            alpha: 0.25,
+                          ),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        size: 38,
+                        color: AppColors.primaryAction,
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _fullName,
-                            style: const TextStyle(
-                              color: Color(0xFF1A2421),
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _phone,
-                            style: const TextStyle(
-                              color: Color(0xFF46534F),
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            _email,
-                            style: const TextStyle(
-                              color: Color(0xFF46534F),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(height: 12),
+                    Text(
+                      _fullName,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
                       ),
                     ),
-                    IconButton(
-                      onPressed: _editProfile,
-                      tooltip: 'Edit profil',
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                        color: Color(0xFF176B56),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text(
+                        'Pembeli',
+                        style: TextStyle(
+                          color: AppColors.primaryAction,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton.icon(
+                      onPressed: _showAccountDetails,
+                      icon: const Icon(Icons.info_outline, size: 16),
+                      label: const Text(
+                        'Informasi lengkap',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primaryAction,
+                        minimumSize: const Size(44, 40),
                       ),
                     ),
                   ],
@@ -314,25 +415,39 @@ class _ProfilePageState extends State<ProfilePage> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: _confirmLogout,
-              icon: const Icon(Icons.logout, size: 18),
-              label: const Text(
-                'Keluar',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFB3261E),
-                side: const BorderSide(color: Color(0xFFB3261E)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+      ],
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 116,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

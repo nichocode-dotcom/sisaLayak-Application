@@ -179,17 +179,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Beranda Gerai loads with store operational card and summary.
-    expect(find.text('Beranda Gerai'), findsOneWidget);
     expect(find.text('Toko Roti Hangat'), findsOneWidget);
     expect(find.text('Gerai Buka'), findsOneWidget);
 
-    // Toggle store status open -> closed.
-    await tester.tap(find.byType(Switch).first);
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pumpAndSettle();
-    expect(find.text('Gerai Tutup'), findsOneWidget);
-
-    // Edit Store Profile via Profil tab and verify updated store name on Home.
+    // Edit Store Profile & toggle open -> closed via Profil tab.
     await tester.tap(find.text('Ubah profil & jam tutup'));
     await tester.pumpAndSettle();
     expect(find.text('Profil Gerai'), findsOneWidget);
@@ -198,16 +191,21 @@ void main() {
       find.byType(TextFormField).at(0),
       'Toko Roti Hangat Sleman',
     );
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -450));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Simpan Profil Gerai'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Simpan Profil Gerai'));
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
 
-    // Switch back to Gerai tab and confirm updated name.
+    // Switch back to Gerai tab and confirm updated name & closed status.
     await tester.tap(find.text('Gerai'));
     await tester.pumpAndSettle();
     expect(find.text('Toko Roti Hangat Sleman'), findsOneWidget);
+    expect(find.text('Gerai Tutup'), findsOneWidget);
 
     // Switch to Kelola Paket tab.
     await tester.tap(find.text('Paket'));
@@ -246,7 +244,7 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tayangkan Paket'));
+    await tester.tap(find.text('Tambah Paket'));
     await tester.pump();
     expect(find.text('Harus lebih murah dari harga asli.'), findsOneWidget);
 
@@ -257,7 +255,7 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tayangkan Paket'));
+    await tester.tap(find.text('Tambah Paket'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
@@ -404,6 +402,6 @@ void main() {
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Beranda Gerai'), findsOneWidget);
+    expect(find.text('Ringkasan hari ini'), findsOneWidget);
   });
 }

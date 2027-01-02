@@ -8,9 +8,7 @@ import 'package:sisa_layak_app/features/buyer_explore/presentation/widgets/bundl
 import 'package:sisa_layak_app/features/buyer_explore/presentation/widgets/explore_state_views.dart';
 
 class ExplorePage extends StatefulWidget {
-  const ExplorePage({super.key, this.onOpenProfileTab});
-
-  final VoidCallback? onOpenProfileTab;
+  const ExplorePage({super.key});
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
@@ -121,24 +119,9 @@ class _ExplorePageState extends State<ExplorePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _HeaderLocationPill(
-                            label: _controller.locationLabel,
-                            onTap: _handleLocationTap,
-                          ),
-                        ),
-                        if (widget.onOpenProfileTab != null) ...[
-                          const SizedBox(width: 10),
-                          HeaderIconButton(
-                            icon: Icons.person_outline,
-                            tooltip: 'Buka profil akun',
-                            onTap: widget.onOpenProfileTab!,
-                            inHeroHeader: true,
-                          ),
-                        ],
-                      ],
+                    _HeaderLocationPill(
+                      label: _controller.locationLabel,
+                      onTap: _handleLocationTap,
                     ),
                     const SizedBox(height: 18),
                     const Text(

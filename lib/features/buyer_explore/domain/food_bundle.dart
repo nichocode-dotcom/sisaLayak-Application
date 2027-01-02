@@ -5,7 +5,7 @@ enum BundleCategory {
   bakery('roti_kue', 'Roti & Kue'),
   riceAndDishes('nasi_lauk', 'Nasi & Lauk'),
   beverages('minuman', 'Minuman'),
-  traditionalSnacks('jajanan_pasar', 'Jajanan Pasar');
+  traditionalSnacks('jajanan', 'Jajanan');
 
   const BundleCategory(this.apiValue, this.label);
 
